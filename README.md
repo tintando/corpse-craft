@@ -256,6 +256,7 @@ corpse-craft/
 │   └── savetool.py          # read and edit the Local Shared Object
 ├── web/
 │   ├── index.html           # the browser player, deployed to Pages by the workflow
+│   ├── embed.html           # the game alone, for framing in another page
 │   └── 404.html             # what the host serves for an unknown path
 ├── docs/media/              # hero.gif and the shot list that produced it
 ├── deps/                    # not in git: the six checkouts the quick start makes

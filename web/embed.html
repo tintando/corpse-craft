@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PopCraft</title>
+<meta name="robots" content="noindex">
+<!-- The game alone, for embedding in another page (tintan.do's project page frames it).
+     Same SWF and the same address as index.html, so it shares that page's save. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { width: 100%; height: 100%; }
+  #stage ruffle-player { width: 100%; height: 100%; display: block; }
+  /* sound toggle: starts muted, the choice is kept in this browser */
+  #sound { position: fixed; right: 8px; top: 8px; z-index: 10; width: 34px; height: 34px; padding: 6px;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(0,0,0,.55); color: #ece7dd; cursor: pointer; }
+  #sound:hover, #sound:focus-visible { background: rgba(0,0,0,.8); }
+  #sound svg { display: block; width: 100%; height: 100%; }
+  #sound .on { display: none; }
+  #sound[aria-pressed="true"] .on { display: block; }
+  #sound[aria-pressed="true"] .off { display: none; }
+  #fallback { display: none; padding: 24px; color: #9a9187; font: 15px/1.55 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<button id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound on/off">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+    <g class="off"><path d="M17 9l5 6M22 9l-5 6"/></g>
+    <g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></g>
+  </svg>
+</button>
+<div id="stage">
+  <div id="fallback">Ruffle did not load, so there is nothing to play here. It needs WebAssembly.</div>
+</div>
+<script src="ruffle/ruffle.js"></script>
+<script>
+  window.RufflePlayer = window.RufflePlayer || {};
+  window.addEventListener("load", () => {
+    const stage = document.getElementById("stage");
+    if (!window.RufflePlayer || typeof window.RufflePlayer.newest !== "function") {
+      document.getElementById("fallback").style.display = "block";
+      return;
+    }
+    const player = window.RufflePlayer.newest().createPlayer();
+    stage.replaceChildren(player);
+    // The save's SharedObject is keyed on this SWF's URL: keep it the same file as index.html loads.
+    player.load({
+      url: "PopCraft-offline.swf",
+      autoplay: "auto",
+      // muted until the button says otherwise, so the browser's own unmute overlay is not needed
+      unmuteOverlay: "hidden",
+      letterbox: "on",
+      scale: "showAll",
+      quality: "high",
+      contextMenu: "off",
+      allowNetworking: "none",
+    });
+
+    const btn = document.getElementById("sound");
+    let on = false;
+    try { on = localStorage.getItem("embed-sound") === "on"; } catch (e) { /* storage blocked: stay muted */ }
+    const apply = () => {
+      player.volume = on ? 1 : 0;
+      btn.setAttribute("aria-pressed", String(on));
+    };
+    apply();
+    // loading the movie resets the volume, so the choice is applied again once it has loaded
+    player.addEventListener("loadedmetadata", apply);
+    player.addEventListener("loadeddata", apply);
+    btn.addEventListener("click", () => {
+      on = !on;
+      try { localStorage.setItem("embed-sound", on ? "on" : "off"); } catch (e) { /* not kept */ }
+      apply();
+    });
+  });
+</script>
+</body>
+</html>
