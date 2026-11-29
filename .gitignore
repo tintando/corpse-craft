@@ -22,3 +22,6 @@ __pycache__/
 .DS_Store
 *.swp
 *~
+
+# Wrangler local state from manual deploys
+.wrangler/
